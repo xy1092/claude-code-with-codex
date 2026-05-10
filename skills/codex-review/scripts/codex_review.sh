@@ -72,26 +72,32 @@ if [[ -z "${review_request//[[:space:]]/}" ]]; then
   exit 2
 fi
 
-prompt="Review this Claude Code proposal. Do not edit files. Return JSON only.
+tmpfile="$(mktemp)"
+trap 'rm -f "$tmpfile"' EXIT
+
+cat > "$tmpfile" <<'PROMPT_PREFIX'
+Review this Claude Code proposal. Do not edit files. Return JSON only.
 Focus on concrete risks, missing constraints, and better alternatives.
 
 Schema:
 {
-  \"overall_risk\": \"low|medium|high\",
-  \"verdict\": \"accept|revise|reject\",
-  \"findings\": [
+  "overall_risk": "low|medium|high",
+  "verdict": "accept|revise|reject",
+  "findings": [
     {
-      \"severity\": \"low|medium|high\",
-      \"area\": \"module, file, or decision area\",
-      \"issue\": \"specific concern\",
-      \"recommendation\": \"specific change\"
+      "severity": "low|medium|high",
+      "area": "module, file, or decision area",
+      "issue": "specific concern",
+      "recommendation": "specific change"
     }
   ],
-  \"open_questions\": []
+  "open_questions": []
 }
 
 Proposal:
-${review_request}"
+PROMPT_PREFIX
+
+printf '%s\n' "$review_request" >> "$tmpfile"
 
 codex_args=(exec --ephemeral)
 
@@ -99,4 +105,14 @@ if [[ -n "$output_file" ]]; then
   codex_args+=(-o "$output_file")
 fi
 
-printf '%s\n' "$prompt" | codex "${codex_args[@]}"
+if ! result="$(codex "${codex_args[@]}" < "$tmpfile" 2>&1)"; then
+  echo "error: codex exec failed. Check that codex is up to date." >&2
+  echo "$result" >&2
+  exit 1
+fi
+
+if command -v jq >/dev/null 2>&1 && ! printf '%s' "$result" | jq . >/dev/null 2>&1; then
+  echo "warning: codex returned non-JSON output" >&2
+fi
+
+printf '%s\n' "$result"

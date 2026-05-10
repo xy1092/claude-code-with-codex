@@ -92,7 +92,10 @@ if [[ -z "${review_request//[[:space:]]/}" ]]; then
   exit 2
 fi
 
-prompt="$(cat <<PROMPT
+tmpfile="$(mktemp)"
+trap 'rm -f "$tmpfile"' EXIT
+
+cat > "$tmpfile" <<'PROMPT_PREFIX'
 Review this Codex proposal. Do not edit files. Return JSON only.
 Focus on concrete risks, missing constraints, and better alternatives.
 
@@ -112,9 +115,9 @@ Schema:
 }
 
 Proposal:
-${review_request}
-PROMPT
-)"
+PROMPT_PREFIX
+
+printf '%s\n' "$review_request" >> "$tmpfile"
 
 claude_args=(-p)
 
@@ -126,4 +129,4 @@ if [[ -n "$resume_claude" ]]; then
   claude_args+=(--resume "$resume_claude")
 fi
 
-printf '%s\n' "$prompt" | claude "${claude_args[@]}"
+claude "${claude_args[@]}" < "$tmpfile"
