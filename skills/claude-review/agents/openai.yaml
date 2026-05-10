@@ -1,0 +1,3 @@
+display_name: Claude Review
+short_description: Get Claude JSON review before finalizing.
+default_prompt: Use Claude Review to get a structured Claude review of this plan before finalizing.

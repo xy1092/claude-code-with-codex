@@ -1,0 +1,115 @@
+---
+name: claude-review
+description: Manually request a Claude second-opinion review from Codex for architecture choices, risky code changes, large refactors, migrations, security/auth/payment work, or any task where the user explicitly asks for Claude + Codex consensus. Use only when the user explicitly invokes this skill or asks for Claude review; do not auto-enable for ordinary tasks.
+---
+
+# Claude Review
+
+Use this skill only as a manual second-opinion workflow. Do not route normal tasks into this skill automatically.
+
+## Preconditions
+
+- Current agent is Codex.
+- `claude` and `codex` are installed and available on `PATH`.
+- Claude does not need to be already running interactively; the workflow calls `claude -p` non-interactively.
+- To reuse Claude context, prefer `--continue-claude` for the latest Claude conversation or `--resume-claude <session-id>` for a specific session.
+- If the user specifically requires an already-open Claude session, check with `pgrep -x claude` and stop if none is found.
+
+Run the helper first:
+
+```bash
+"${CODEX_HOME:-$HOME/.codex}/skills/claude-review/scripts/claude_review.sh" --check
+```
+
+## Cheap Workflow
+
+1. Build a concise Codex proposal locally. Include only necessary project context and avoid full transcripts.
+2. Write a compact review request with this structure:
+
+```md
+## Task
+...
+
+## Proposed Solution
+...
+
+## Relevant Context
+- Files/modules:
+- Constraints:
+- Risks already known:
+
+## Review Instructions
+Return strict JSON only. Find concrete risks, missing constraints, and better alternatives.
+```
+
+3. Send that request to Claude:
+
+```bash
+"${CODEX_HOME:-$HOME/.codex}/skills/claude-review/scripts/claude_review.sh" < /tmp/review_request.md
+```
+
+To continue the latest Claude conversation:
+
+```bash
+"${CODEX_HOME:-$HOME/.codex}/skills/claude-review/scripts/claude_review.sh" --continue-claude < /tmp/review_request.md
+```
+
+To resume a specific Claude session:
+
+```bash
+"${CODEX_HOME:-$HOME/.codex}/skills/claude-review/scripts/claude_review.sh" --resume-claude SESSION_ID < /tmp/review_request.md
+```
+
+4. Integrate Claude's JSON findings in Codex. Do not blindly accept them; treat them like code review comments.
+5. Give the user the final recommendation, including accepted findings, rejected findings, and remaining open questions.
+
+## Claude JSON Contract
+
+Require Claude to return JSON shaped like:
+
+```json
+{
+  "overall_risk": "low|medium|high",
+  "verdict": "accept|revise|reject",
+  "findings": [
+    {
+      "severity": "low|medium|high",
+      "area": "module, file, or decision area",
+      "issue": "specific concern",
+      "recommendation": "specific change"
+    }
+  ],
+  "open_questions": []
+}
+```
+
+If Claude returns non-JSON, summarize it briefly and ask Claude once more for strict JSON.
+
+## Token Discipline
+
+- Prefer `cheap` flow: Codex proposal -> Claude structured review -> Codex final integration.
+- Do not pass full conversation history unless the user explicitly asks.
+- Use this summary template between steps:
+
+```md
+## Solution Points
+- ...
+
+## Disagreements
+- ...
+
+## Pending Items
+- ...
+
+## Confirmed Constraints
+- ...
+```
+
+## Hard Stops
+
+Stop and explain the missing prerequisite when:
+
+- `claude` is unavailable.
+- `codex` is unavailable.
+- The user required an already-open Claude session and no Claude process is running.
+- The task would require Claude to mutate files directly. Keep Claude in review-only mode.
