@@ -30,7 +30,7 @@ Use Codex Review to review this plan before finalizing.
 Use full debate:
 
 ```text
-Use Codex Review debate mode with 2 rounds to discuss this topic with Claude and Codex, then synthesize the final plan: <topic>
+Use Codex Review debate mode: <topic>
 ```
 
 ## Cheap Workflow

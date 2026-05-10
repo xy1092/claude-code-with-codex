@@ -32,7 +32,7 @@ Use Claude Review to review this plan before finalizing.
 Use full debate:
 
 ```text
-Use Claude Review debate mode with 2 rounds to discuss this topic with Claude and Codex, then synthesize the final plan: <topic>
+Use Claude Review debate mode: <topic>
 ```
 
 ## Cheap Workflow

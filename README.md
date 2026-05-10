@@ -50,7 +50,7 @@ Use Claude Review to review this plan before finalizing.
 Full debate from Codex:
 
 ```text
-Use Claude Review debate mode with 2 rounds to discuss this topic with Claude and Codex, then synthesize the final plan: <topic>
+Use Claude Review debate mode: <topic>
 ```
 
 ### From Claude Code
@@ -62,7 +62,7 @@ Use Codex Review to review this plan before finalizing.
 Full debate from Claude Code:
 
 ```text
-Use Codex Review debate mode with 2 rounds to discuss this topic with Claude and Codex, then synthesize the final plan: <topic>
+Use Codex Review debate mode: <topic>
 ```
 
 ### Direct CLI
