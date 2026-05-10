@@ -93,16 +93,10 @@ if [[ -z "${review_request//[[:space:]]/}" ]]; then
 fi
 
 prompt="$(cat <<PROMPT
-You are reviewing a Codex proposal as a second-opinion engineering reviewer.
+Review this Codex proposal. Do not edit files. Return JSON only.
+Focus on concrete risks, missing constraints, and better alternatives.
 
-Rules:
-- Do not modify files.
-- Return strict JSON only.
-- Do not wrap JSON in Markdown.
-- Be concrete and concise.
-- Prefer actionable findings over general commentary.
-
-Required JSON shape:
+Schema:
 {
   "overall_risk": "low|medium|high",
   "verdict": "accept|revise|reject",
@@ -117,7 +111,7 @@ Required JSON shape:
   "open_questions": []
 }
 
-Review request:
+Proposal:
 ${review_request}
 PROMPT
 )"
