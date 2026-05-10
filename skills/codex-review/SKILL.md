@@ -33,6 +33,12 @@ Use full debate:
 Codex debate: <topic>
 ```
 
+## Execution Policy
+
+Treat `Codex review` and `Codex debate: <topic>` as explicit user intent to run this skill. Do not ask whether to enable it.
+
+When running inside a sandboxed Claude Code session, `codex_review.sh` and `debate.sh` may need network access because they call Claude/Codex CLIs. If a sandbox or network restriction blocks the call, immediately rerun the same script with an approval request for that script. Keep the request scoped to the script path, not broad shell access.
+
 ## Cheap Workflow
 
 1. Build a concise Claude proposal locally. Include only necessary project context and avoid full transcripts.
