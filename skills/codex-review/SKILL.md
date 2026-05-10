@@ -55,6 +55,24 @@ Or save the output to a file:
 4. Integrate Codex's JSON findings in Claude Code. Do not blindly accept them; treat them like code review comments.
 5. Give the user the final recommendation, including accepted findings, rejected findings, and remaining open questions.
 
+## Manual Debate Mode
+
+Use debate mode only when the user explicitly asks for a real Claude + Codex discussion, debate, or multi-round consensus. It is more expensive than cheap review.
+
+Run:
+
+```bash
+"${CLAUDE_HOME:-$HOME/.claude}/skills/codex-review/scripts/debate.sh" --rounds 2 "topic"
+```
+
+For a project-specific topic:
+
+```bash
+"${CLAUDE_HOME:-$HOME/.claude}/skills/codex-review/scripts/debate.sh" --rounds 2 --project /path/to/project "topic"
+```
+
+The script alternates Claude and Codex, saves the transcript, and asks Codex for a final synthesis. Use `--no-final` to skip synthesis.
+
 ## Codex JSON Contract
 
 Require Codex to return JSON shaped like:
@@ -80,6 +98,7 @@ If Codex returns non-JSON, summarize it briefly and ask Codex once more for stri
 ## Token Discipline
 
 - Prefer `cheap` flow: Claude proposal -> Codex structured review -> Claude final integration.
+- Use debate mode only when the user explicitly asks for it.
 - Do not pass full conversation history unless the user explicitly asks.
 - Use this summary template between steps:
 
