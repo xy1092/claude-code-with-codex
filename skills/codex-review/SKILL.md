@@ -1,6 +1,6 @@
 ---
 name: codex-review
-description: Manually request a Codex second-opinion review from Claude Code for architecture choices, risky code changes, large refactors, migrations, security/auth/payment work, or any task where the user explicitly asks for Codex + Claude consensus. Use only when the user explicitly invokes this skill or asks for Codex review; do not auto-enable for ordinary tasks.
+description: Manually request a Codex second-opinion review or manual Claude + Codex debate from Claude Code for architecture choices, risky code changes, large refactors, migrations, security/auth/payment work, or any task where the user explicitly asks for Codex review, Codex + Claude consensus, debate mode, or multi-round discussion. Use only when the user explicitly invokes this skill; do not auto-enable for ordinary tasks.
 ---
 
 # Codex Review
@@ -17,6 +17,20 @@ Run the helper first:
 
 ```bash
 "${CLAUDE_HOME:-$HOME/.claude}/skills/codex-review/scripts/codex_review.sh" --check
+```
+
+## Prompt Templates
+
+Use cheap review:
+
+```text
+Use Codex Review to review this plan before finalizing.
+```
+
+Use full debate:
+
+```text
+Use Codex Review debate mode with 2 rounds to discuss this topic with Claude and Codex, then synthesize the final plan: <topic>
 ```
 
 ## Cheap Workflow
