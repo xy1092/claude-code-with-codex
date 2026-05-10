@@ -1,6 +1,6 @@
 ---
 name: codex-review
-description: Manually request a Codex second-opinion review or manual Claude + Codex debate from Claude Code for architecture choices, risky code changes, large refactors, migrations, security/auth/payment work, or any task where the user explicitly asks for Codex review, Codex + Claude consensus, debate mode, or multi-round discussion. Use only when the user explicitly invokes this skill; do not auto-enable for ordinary tasks.
+description: Manually request a Codex second-opinion review or manual Claude + Codex debate from Claude Code for architecture choices, risky code changes, large refactors, migrations, security/auth/payment work, or any task where the user explicitly asks for Codex review, Codex debate, Codex + Claude consensus, debate mode, or multi-round discussion. Use only when the user explicitly invokes this skill; do not auto-enable for ordinary tasks.
 ---
 
 # Codex Review
@@ -24,13 +24,13 @@ Run the helper first:
 Use cheap review:
 
 ```text
-Use Codex Review to review this plan before finalizing.
+Codex review
 ```
 
 Use full debate:
 
 ```text
-Use Codex Review debate mode: <topic>
+Codex debate: <topic>
 ```
 
 ## Cheap Workflow

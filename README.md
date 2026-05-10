@@ -44,25 +44,25 @@ This installs both skills:
 ### From Codex
 
 ```text
-Use Claude Review to review this plan before finalizing.
+Claude review
 ```
 
 Full debate from Codex:
 
 ```text
-Use Claude Review debate mode: <topic>
+Claude debate: <topic>
 ```
 
 ### From Claude Code
 
 ```text
-Use Codex Review to review this plan before finalizing.
+Codex review
 ```
 
 Full debate from Claude Code:
 
 ```text
-Use Codex Review debate mode: <topic>
+Codex debate: <topic>
 ```
 
 ### Direct CLI
