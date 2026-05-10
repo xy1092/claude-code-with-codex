@@ -1,14 +1,22 @@
 # Claude Code with Codex
 
-Manual Codex skill for asking Claude Code to review a Codex plan before finalizing it.
+Bidirectional review skills for Claude Code and Codex. Let either agent ask the other for a structured second opinion.
 
-The default workflow is intentionally opt-in:
+## Workflows
+
+### Codex → Claude (claude-review)
 
 1. Codex drafts the proposal.
 2. Claude reviews the proposal in strict JSON.
 3. Codex integrates accepted findings and produces the final recommendation.
 
-This is meant for architecture decisions, risky refactors, migrations, auth/security/payment work, or cases where you explicitly want Claude + Codex consensus. It does not auto-enable for ordinary tasks.
+### Claude → Codex (codex-review)
+
+1. Claude Code drafts the proposal.
+2. Codex reviews the proposal in strict JSON.
+3. Claude Code integrates accepted findings and produces the final recommendation.
+
+Both workflows are opt-in. They do not auto-enable for ordinary tasks. Use them for architecture decisions, risky refactors, migrations, auth/security/payment work, or cases where you explicitly want dual-model consensus.
 
 ## Install
 
@@ -16,33 +24,50 @@ This is meant for architecture decisions, risky refactors, migrations, auth/secu
 ./install.sh
 ```
 
-This installs the skill to:
+This installs both skills:
 
-```bash
-${CODEX_HOME:-$HOME/.codex}/skills/claude-review
-```
+- `${CODEX_HOME:-$HOME/.codex}/skills/claude-review` — for use inside Codex
+- `${CLAUDE_HOME:-$HOME/.claude}/skills/codex-review` — for use inside Claude Code
 
 ## Use
 
-In Codex, explicitly ask for the skill:
+### From Codex
 
 ```text
 Use Claude Review to review this plan before finalizing.
 ```
 
-The helper can be checked directly:
+### From Claude Code
 
-```bash
-"${CODEX_HOME:-$HOME/.codex}/skills/claude-review/scripts/claude_review.sh" --check
+```text
+Use Codex Review to review this plan before finalizing.
 ```
 
-Claude does not need to be open interactively. The skill calls `claude -p` non-interactively.
-
-To reuse Claude context:
+### Direct CLI
 
 ```bash
-"${CODEX_HOME:-$HOME/.codex}/skills/claude-review/scripts/claude_review.sh" --continue-claude < /tmp/review_request.md
-"${CODEX_HOME:-$HOME/.codex}/skills/claude-review/scripts/claude_review.sh" --resume-claude SESSION_ID < /tmp/review_request.md
+# Check prerequisites
+~/.codex/skills/claude-review/scripts/claude_review.sh --check
+~/.claude/skills/codex-review/scripts/codex_review.sh --check
+
+# Run a review
+echo "your proposal here" | ~/.codex/skills/claude-review/scripts/claude_review.sh
+echo "your proposal here" | ~/.claude/skills/codex-review/scripts/codex_review.sh
 ```
 
-If you specifically want to require an already-running Claude process, use the helper with `--require-open-claude`.
+### Context reuse (Codex → Claude only)
+
+```bash
+# Continue the latest Claude conversation
+~/.codex/skills/claude-review/scripts/claude_review.sh --continue-claude < /tmp/request.md
+
+# Resume a specific Claude session
+~/.codex/skills/claude-review/scripts/claude_review.sh --resume-claude SESSION_ID < /tmp/request.md
+```
+
+## Token Discipline
+
+- Default mode is "cheap": proposal → structured review → integration (3 calls).
+- Pass summaries between steps, not full transcripts.
+- Limit review output to 800 words / strict JSON.
+- Only use for high-risk tasks where a second opinion adds value.

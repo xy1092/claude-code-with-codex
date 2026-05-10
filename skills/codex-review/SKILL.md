@@ -1,0 +1,106 @@
+---
+name: codex-review
+description: Manually request a Codex second-opinion review from Claude Code for architecture choices, risky code changes, large refactors, migrations, security/auth/payment work, or any task where the user explicitly asks for Codex + Claude consensus. Use only when the user explicitly invokes this skill or asks for Codex review; do not auto-enable for ordinary tasks.
+---
+
+# Codex Review
+
+Use this skill only as a manual second-opinion workflow. Do not route normal tasks into this skill automatically.
+
+## Preconditions
+
+- Current agent is Claude Code.
+- `claude` and `codex` are installed and available on `PATH`.
+- Codex does not need to be already running interactively; the workflow calls `codex exec` non-interactively.
+
+Run the helper first:
+
+```bash
+"${CLAUDE_HOME:-$HOME/.claude}/skills/codex-review/scripts/codex_review.sh" --check
+```
+
+## Cheap Workflow
+
+1. Build a concise Claude proposal locally. Include only necessary project context and avoid full transcripts.
+2. Write a compact review request with this structure:
+
+```md
+## Task
+...
+
+## Proposed Solution
+...
+
+## Relevant Context
+- Files/modules:
+- Constraints:
+- Risks already known:
+
+## Review Instructions
+Return strict JSON only. Find concrete risks, missing constraints, and better alternatives.
+```
+
+3. Send that request to Codex:
+
+```bash
+"${CLAUDE_HOME:-$HOME/.claude}/skills/codex-review/scripts/codex_review.sh" < /tmp/review_request.md
+```
+
+Or save the output to a file:
+
+```bash
+"${CLAUDE_HOME:-$HOME/.claude}/skills/codex-review/scripts/codex_review.sh" -o /tmp/codex_findings.json < /tmp/review_request.md
+```
+
+4. Integrate Codex's JSON findings in Claude Code. Do not blindly accept them; treat them like code review comments.
+5. Give the user the final recommendation, including accepted findings, rejected findings, and remaining open questions.
+
+## Codex JSON Contract
+
+Require Codex to return JSON shaped like:
+
+```json
+{
+  "overall_risk": "low|medium|high",
+  "verdict": "accept|revise|reject",
+  "findings": [
+    {
+      "severity": "low|medium|high",
+      "area": "module, file, or decision area",
+      "issue": "specific concern",
+      "recommendation": "specific change"
+    }
+  ],
+  "open_questions": []
+}
+```
+
+If Codex returns non-JSON, summarize it briefly and ask Codex once more for strict JSON.
+
+## Token Discipline
+
+- Prefer `cheap` flow: Claude proposal -> Codex structured review -> Claude final integration.
+- Do not pass full conversation history unless the user explicitly asks.
+- Use this summary template between steps:
+
+```md
+## Solution Points
+- ...
+
+## Disagreements
+- ...
+
+## Pending Items
+- ...
+
+## Confirmed Constraints
+- ...
+```
+
+## Hard Stops
+
+Stop and explain the missing prerequisite when:
+
+- `codex` is unavailable.
+- `claude` is unavailable.
+- The task would require Codex to mutate files directly. Keep Codex in review-only mode.
